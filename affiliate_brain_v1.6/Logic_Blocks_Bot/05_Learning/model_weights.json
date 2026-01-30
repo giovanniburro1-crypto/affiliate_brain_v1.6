@@ -1,0 +1,12 @@
+{
+  "rule_weights": {
+    "roi_threshold": 0.95,
+    "stable_days": 0.88
+  },
+  "agent_weights": {
+    "bot_agent": 1.0,
+    "risk_agent": 1.2,
+    "growth_agent": 1.0
+  },
+  "pattern_confidence": {}
+}

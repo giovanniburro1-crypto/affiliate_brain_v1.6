@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot Analysis - Affiliate Brain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0e27;
+            color: #e4e6eb;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .control-group label {
+            font-size: 14px;
+            color: #a8adb5;
+        }
+        
+        select, input {
+            background: #1a1f3a;
+            border: 1px solid #404854;
+            color: #e4e6eb;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        select:hover, input:hover {
+            border-color: #606b7b;
+        }
+        
+        button {
+            background: #2d8cff;
+            border: none;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #1e6dd1;
+        }
+        
+        button:disabled {
+            background: #404854;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 16px;
+            color: #a8adb5;
+        }
+        
+        .error {
+            background: #3d2626;
+            border: 1px solid #8b4444;
+            color: #ff6b6b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #1a1f3a;
+            border: 1px solid #404854;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d8cff;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #a8adb5;
+            text-transform: uppercase;
+        }
+        
+        .campaigns-table {
+            background: #1a1f3a;
+            border: 1px solid #404854;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #0f1219;
+            border-bottom: 2px solid #404854;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a8adb5;
+            text-transform: uppercase;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #2a3a52;
+            font-size: 13px;
+        }
+        
+        tr:hover {
+            background: #232a48;
+        }
+        
+        .campaign-name {
+            color: #2d8cff;
+            font-weight: 500;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .verdict {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+        }
+        
+        .verdict.SCALE {
+            background: #1e5a2d;
+            color: #4caf50;
+        }
+        
+        .verdict.CONTINUE {
+            background: #1e4d5c;
+            color: #00bcd4;
+        }
+        
+        .verdict.OPTIMIZE {
+            background: #5a4a1e;
+            color: #ffc107;
+        }
+        
+        .verdict.HOLD {
+            background: #4a3a1e;
+            color: #ff9800;
+        }
+        
+        .verdict.TEST {
+            background: #4a1e5a;
+            color: #9c27b0;
+        }
+        
+        .verdict.STOP {
+            background: #5a1e1e;
+            color: #f44336;
+        }
+        
+        .metric {
+            text-align: right;
+        }
+        
+        .metric.positive {
+            color: #4caf50;
+        }
+        
+        .metric.negative {
+            color: #f44336;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 6px;
+            background: #2a3a52;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: #2d8cff;
+            transition: width 0.3s;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #a8adb5;
+        }
+        
+        .top5-section {
+            margin-bottom: 30px;
+        }
+        
+        .top5-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2d8cff;
+            text-transform: uppercase;
+        }
+        
+        .top5-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .top5-card {
+            background: #1a1f3a;
+            border: 2px solid #404854;
+            border-radius: 8px;
+            padding: 15px;
+            transition: border-color 0.2s;
+        }
+        
+        .top5-card:hover {
+            border-color: #2d8cff;
+        }
+        
+        .top5-card-rank {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d8cff;
+            margin-bottom: 10px;
+        }
+        
+        .top5-card-name {
+            color: #e4e6eb;
+            font-size: 13px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .top5-card-metrics {
+            display: grid;
+            gap: 8px;
+            font-size: 12px;
+        }
+        
+        .top5-metric {
+            display: flex;
+            justify-content: space-between;
+            color: #a8adb5;
+        }
+        
+        .top5-metric-value {
+            color: #2d8cff;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Bot Analysis</h1>
+            <p style="color: #a8adb5; font-size: 14px;">AI-powered campaign recommendations based on Rules Engine</p>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>Period:</label>
+                <select id="periodSelect">
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label>Limit:</label>
+                <select id="limitSelect">
+                    <option value="10">10 campaigns</option>
+                    <option value="20" selected>20 campaigns</option>
+                    <option value="50">50 campaigns</option>
+                </select>
+            </div>
+            
+            <button id="refreshBtn" onclick="loadAnalysis()">🔄 Refresh</button>
+        </div>
+        
+        <div id="errorContainer"></div>
+        
+        <div id="loadingContainer" class="loading" style="display: none;">
+            Loading analysis...
+        </div>
+        
+        <div id="contentContainer" style="display: none;">
+            <div class="stats-summary" id="statsSummary"></div>
+            
+            <div class="top5-section">
+                <div class="top5-title">TOP 5 BY BOT SCORE</div>
+                <div class="top5-cards" id="top5Container"></div>
+            </div>
+            
+            <div>
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #2d8cff; text-transform: uppercase;">All Campaigns</div>
+                <div class="campaigns-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Campaign</th>
+                                <th>Source</th>
+                                <th>Verdict</th>
+                                <th>Bot Score</th>
+                                <th>Confidence</th>
+                                <th>ROI</th>
+                                <th>Profit</th>
+                                <th>Spend</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campaignsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div id="noDataContainer" class="no-data" style="display: none;">
+            No campaigns found for the selected period.
+        </div>
+    </div>
+    
+    <script>
+        async function loadAnalysis() {
+            const period = document.getElementById('periodSelect').value;
+            const limit = document.getElementById('limitSelect').value;
+            
+            document.getElementById('loadingContainer').style.display = 'block';
+            document.getElementById('contentContainer').style.display = 'none';
+            document.getElementById('noDataContainer').style.display = 'none';
+            document.getElementById('errorContainer').innerHTML = '';
+            document.getElementById('refreshBtn').disabled = true;
+            
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/bot-analysis/${period}?limit=${limit}`);
+                const data = await response.json();
+                
+                if (data.status === 'error') {
+                    showError(data.detail);
+                    return;
+                }
+                
+                if (!data.data || data.data.length === 0) {
+                    document.getElementById('noDataContainer').style.display = 'block';
+                    document.getElementById('loadingContainer').style.display = 'none';
+                    return;
+                }
+                
+                renderStats(data.data);
+                renderTop5(data.data);
+                renderTable(data.data);
+                
+                document.getElementById('loadingContainer').style.display = 'none';
+                document.getElementById('contentContainer').style.display = 'block';
+            } catch (error) {
+                showError(`Failed to load analysis: ${error.message}`);
+            } finally {
+                document.getElementById('refreshBtn').disabled = false;
+            }
+        }
+        
+        function renderStats(campaigns) {
+            const totalProfit = campaigns.reduce((sum, c) => sum + (c.profit || 0), 0);
+            const totalSpend = campaigns.reduce((sum, c) => sum + (c.spend || 0), 0);
+            const avgRoi = campaigns.reduce((sum, c) => sum + (c.roi || 0), 0) / campaigns.length;
+            const scaleCount = campaigns.filter(c => c.verdict === 'SCALE').length;
+            
+            const html = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Profit</div>
+                    <div class="stat-value" style="color: ${totalProfit >= 0 ? '#4caf50' : '#f44336'};">
+                        $${totalProfit.toFixed(2)}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Spend</div>
+                    <div class="stat-value">$${totalSpend.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average ROI</div>
+                    <div class="stat-value" style="color: ${avgRoi >= 0 ? '#4caf50' : '#f44336'};">
+                        ${avgRoi.toFixed(1)}%
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">SCALE Recommendations</div>
+                    <div class="stat-value" style="color: #4caf50;">${scaleCount}</div>
+                </div>
+            `;
+            document.getElementById('statsSummary').innerHTML = html;
+        }
+        
+        function renderTop5(campaigns) {
+            const top5 = campaigns.slice(0, 5);
+            const html = top5.map((c, idx) => `
+                <div class="top5-card">
+                    <div class="top5-card-rank">#${idx + 1}</div>
+                    <div class="top5-card-name">${c.campaign}</div>
+                    <div class="top5-card-metrics">
+                        <div class="top5-metric">
+                            <span>Bot Score:</span>
+                            <span class="top5-metric-value">${c.bot_score.toFixed(1)}</span>
+                        </div>
+                        <div class="top5-metric">
+                            <span>ROI:</span>
+                            <span class="top5-metric-value" style="color: ${c.roi >= 0 ? '#4caf50' : '#f44336'};">
+                                ${c.roi.toFixed(1)}%
+                            </span>
+                        </div>
+                        <div class="top5-metric">
+                            <span>Verdict:</span>
+                            <span class="top5-metric-value" style="color: inherit;">
+                                <span class="verdict ${c.verdict}">${c.verdict}</span>
+                            </span>
+                        </div>
+                        <div class="top5-metric">
+                            <span>Profit:</span>
+                            <span class="top5-metric-value" style="color: ${c.profit >= 0 ? '#4caf50' : '#f44336'};">
+                                $${c.profit.toFixed(2)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('top5Container').innerHTML = html;
+        }
+        
+        function renderTable(campaigns) {
+            const html = campaigns.map(c => `
+                <tr>
+                    <td><span class="campaign-name">${c.campaign}</span></td>
+                    <td>${c.traffic_source}</td>
+                    <td><span class="verdict ${c.verdict}">${c.verdict}</span></td>
+                    <td><strong>${c.bot_score.toFixed(1)}</strong></td>
+                    <td>
+                        <div style="width: 80px;">
+                            <div>${c.confidence.toFixed(0)}%</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${c.confidence}%;"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="metric ${c.roi >= 0 ? 'positive' : 'negative'}">${c.roi.toFixed(1)}%</td>
+                    <td class="metric ${c.profit >= 0 ? 'positive' : 'negative'}">$${c.profit.toFixed(2)}</td>
+                    <td class="metric">$${c.spend.toFixed(2)}</td>
+                    <td>${c.stability.trend}</td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('campaignsTable').innerHTML = html;
+        }
+        
+        function showError(message) {
+            document.getElementById('errorContainer').innerHTML = `
+                <div class="error">${message}</div>
+            `;
+            document.getElementById('loadingContainer').style.display = 'none';
+        }
+        
+        // Load on page load
+        loadAnalysis();
+    </script>
+</body>
+</html>

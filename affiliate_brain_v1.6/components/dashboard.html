@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affiliate Brain v4.0 - Dashboard</title>
+    <!-- VERSION: dashboard.html v4.0 FINAL - Jan 9 2025 - All getElementById backticks FIXED -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        // Error overlay to surface JS errors in the UI for easier debugging
+        (function(){
+            const overlay = document.createElement('div');
+            overlay.id = 'jsErrorOverlay';
+            overlay.style = 'position:fixed;right:12px;bottom:12px;z-index:9999;max-width:420px;max-height:60vh;overflow:auto;padding:12px;border-radius:8px;background:rgba(239,68,68,0.06);color:#fff;font-size:12px;backdrop-filter:blur(4px);display:none;border:1px solid rgba(239,68,68,0.25);';
+            document.addEventListener('DOMContentLoaded', ()=> document.body.appendChild(overlay));
+
+            window.addEventListener('error', function(e){
+                overlay.style.display = 'block';
+                overlay.innerText = 'JS Error: ' + (e && e.message ? e.message : String(e));
+            });
+            window.addEventListener('unhandledrejection', function(e){
+                overlay.style.display = 'block';
+                overlay.innerText = 'Unhandled Promise Rejection: ' + (e && e.reason ? (e.reason.message || String(e.reason)) : String(e));
+            });
+        })();
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #09090b;
+            color: #f4f4f5;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Better viewport behavior inside embedded browsers */
+        html, body { height: 100%; }
+        @supports (height: 100dvh) {
+            body { height: 100dvh; }
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            flex: 0 0 auto;
+            width: 260px;
+            min-width: 180px;
+            max-width: 260px;
+            background: #121214;
+            border-right: 1px solid #27272a;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        /* Пропорциональное уменьшение на средних экранах */
+        @media (max-width: 1400px) {
+            .sidebar {
+                width: 220px;
+                min-width: 180px;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 200px;
+                min-width: 180px;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 180px;
+                min-width: 180px;
+            }
+        }
+        
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #8b5cf6;
+        }
+        
+        .sidebar-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .sidebar-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            padding: 0 8px;
+        }
+        
+        .sidebar-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #a1a1aa;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .sidebar-item:hover {
+            background: #27272a;
+            color: #3b82f6;
+        }
+        
+        .sidebar-item.active {
+            background: #27272a;
+            color: #3b82f6;
+            font-weight: 500;
+        }
+        
+        .sidebar-submenu {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            padding-left: 8px;
+            border-left: 2px solid #27272a;
+        }
+        
+        .sidebar-submenu.show {
+            display: flex;
+        }
+        
+        .sidebar-submenu-item {
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #757578;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .sidebar-submenu-item:hover {
+            background: #1f1f23;
+            color: #a1a1aa;
+        }
+        
+        .sidebar-upload {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid #27272a;
+        }
+        
+        .upload-btn {
+            width: 100%;
+            padding: 10px 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .upload-btn:hover {
+            background: #2563eb;
+        }
+        
+        .sidebar-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #a1a1aa;
+            font-size: 13px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* HEADER */
+        .header {
+            background: #121214;
+            border-bottom: 1px solid #27272a;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .header-status {
+            font-size: 12px;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Header controls - компактные, без wrap на больших экранах */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+            min-width: 0;
+        }
+
+        .header-controls > * { min-width: 0; }
+        
+        .date-picker {
+            background: #1c1c1f;
+            border: 1px solid #27272a;
+            color: #f4f4f5;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-ai {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        .btn-ai:hover {
+            background: #7c3aed;
+        }
+        
+        /* CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: #1c1c1f;
+            border: 1px solid #27272a;
+            border-radius: 10px;
+            padding: 12px;
+            min-width: 0;
+        }
+        
+        .metric-label {
+            font-size: 10px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+        
+        
+        .metric-label-period {
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .metric-change {
+            font-size: 12px;
+            color: #10b981;
+        }
+        
+        .metric-change.negative {
+            color: #ef4444;
+        }
+        
+        .section {
+            background: #1c1c1f;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        th {
+            background: #27272a;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #a1a1aa;
+            border-bottom: 1px solid #27272a;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #27272a;
+        }
+        
+        tr:hover {
+            background: #27272a;
+        }
+        
+        .text-green {
+            color: #10b981;
+        }
+        
+        .text-red {
+            color: #ef4444;
+        }
+        
+        .device-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .device-item {
+            background: #27272a;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .device-label {
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-bottom: 8px;
+        }
+        
+        .device-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f4f4f5;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #1f1f23;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+
+        /* Responsive / "tablet" layout (embedded browser friendly) */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .top5-grid {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            align-items: stretch;
+        }
+        
+        .top5-grid > div {
+            flex: 1;
+            display: flex;
+        }
+        
+        .top5-grid > div > div {
+            width: 100%;
+        }
+
+        /* Адаптивные отступы и компактность на узких экранах */
+        @media (max-width: 1024px) {
+            .header {
+                padding: 14px 16px;
+                gap: 10px;
+            }
+
+            .header-title { font-size: 20px; }
+
+            .header-right {
+                gap: 8px;
+            }
+
+            .content { padding: 16px; }
+
+            .chart-container { height: 240px; }
+
+            .device-split { grid-template-columns: 1fr; }
+            
+            #customDatePicker { flex-wrap: wrap; }
+            #customDatePicker input { width: 140px !important; }
+        }
+
+        /* На средних экранах разрешаем wrap */
+        @media (max-width: 900px) {
+            .header-controls {
+                flex-wrap: wrap;
+            }
+            
+            .header-right {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-right {
+                width: 100%;
+            }
+            
+            #customDatePicker input { 
+                max-width: 110px !important; 
+            }
+        }
+        
+        /* Только на мобилке переносим метрики и charts */
+        @media (max-width: 700px) {
+            .charts-grid { 
+                grid-template-columns: 1fr; 
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .top5-grid {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-controls {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .header-right {
+                width: 100%;
+            }
+            
+            .date-picker, .btn-primary, .btn-ai { 
+                width: 100%; 
+                justify-content: center; 
+            }
+            
+            #customDatePicker { 
+                width: 100%; 
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            #customDatePicker input { 
+                max-width: 100% !important;
+                width: 100% !important; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-logo">🧠 AFFILIATE BRAIN</div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">Analysis</div>
+            <div class="sidebar-item active">📊 Dashboard</div>
+            <div class="sidebar-item">📈 Campaigns</div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">Intelligence</div>
+            <div class="sidebar-item" onclick="openAICouncilModal()">
+                🤖 AI Council
+            </div>
+        
+        <div class="sidebar-section">
+        </div>
+            <div class="sidebar-title">System</div>
+            <div class="sidebar-item">⚙️ Settings</div>
+        </div>
+        
+        <div class="sidebar-upload">
+            <button class="upload-btn" onclick="clearBotCache()" style="background: #ef4444;">🗑️ Clear Cache</button>
+            <button class="upload-btn" onclick="openUploadModal()" style="margin-top: 10px;">📤 Upload Data</button>
+            <button class="upload-btn" onclick="matchOrphans()" style="background: #10b981; margin-top: 10px;">🔗 Проверить parents</button>
+            <button class="upload-btn" style="background: #8b5cf6; margin-top: 10px;" onclick="openOrphansModal()">👻 Orphans</button>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            <span>System Online</span>
+        </div>
+    </div>
+    
+    <!-- MAIN CONTENT -->
+    <div class="main">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1 class="header-title">HEADQUARTERS</h1>
+                <div class="header-status">
+                    🟢 LIVE
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-controls">
+                    <select class="date-picker" id="dateRange" onchange="handleDateChange()">
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="last3">Last 3 days</option>
+                        <option value="last7">Last 7 days</option>
+                        <option value="last30">Last 30 days</option>
+                        <option value="custom">Custom range...</option>
+                    </select>
+                    
+                    <div id="customDatePicker" style="display: none; gap: 8px; align-items: center;">
+                        <input type="date" id="dateFrom" class="date-picker" style="max-width: 130px; flex: 0 1 auto;">
+                        <span style="color: #a1a1aa; font-size: 12px;">to</span>
+                        <input type="date" id="dateTo" class="date-picker" style="max-width: 130px; flex: 0 1 auto;">
+                    </div>
+                    
+                    <button class="btn-primary" onclick="applyDateFilter()">Apply</button>
+                </div>
+                <button class="btn-ai">⚡ CALL AI COUNCIL</button>
+            </div>
+        </div>
+        
+        <!-- CONTENT -->
+        <div class="content">
+            <!-- METRICS -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">💰 Total Spend</div>
+                    <div class="metric-value" id="totalSpend">$8,425.82</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">💵 Total Revenue</div>
+                    <div class="metric-value" id="totalRevenue">$21,125.83</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">💹 Net Profit</div>
+                    <div class="metric-value text-green" id="totalProfit">$12,700.01</div>
+                </div>
+                <div class="metric-card">
+                    <div style="font-size: 10px; color: #a1a1aa; margin-top: 8px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center; margin-bottom: 4px; color: #757578; font-size: 9px;">
+                            <div>OS</div><div>Traffic</div><div>Clicks</div><div>Profit</div><div>Profit</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center; margin-bottom: 4px;">
+                            <div>iOS</div><div id="osiOSTraffic">0%</div><div id="osiOSClicks">0</div><div id="osiOSProfit">0%</div><div id="osiOSProfitDollar">$0</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center; margin-bottom: 4px;">
+                            <div>Android</div><div id="osAndroidTraffic">0%</div><div id="osAndroidClicks">0</div><div id="osAndroidProfit">0%</div><div id="osAndroidProfitDollar">$0</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center;">
+                            <div>Other</div><div id="osOtherTraffic">0%</div><div id="osOtherClicks">0</div><div id="osOtherProfit">0%</div><div id="osOtherProfitDollar">$0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div style="font-size: 10px; color: #a1a1aa; margin-top: 8px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center; margin-bottom: 4px; color: #757578; font-size: 9px;">
+                            <div>Device</div><div>Traffic</div><div>Clicks</div><div>Profit</div><div>Profit</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center; margin-bottom: 4px;">
+                            <div>Mobile</div><div id="deviceMobileTraffic">0%</div><div id="deviceMobileClicks">0</div><div id="deviceMobileProfit">0%</div><div id="deviceMobileProfitDollar">$0</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center; margin-bottom: 4px;">
+                            <div>Tablet</div><div id="deviceTabletTraffic">0%</div><div id="deviceTabletClicks">0</div><div id="deviceTabletProfit">0%</div><div id="deviceTabletProfitDollar">$0</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 4px; text-align: center;">
+                            <div>Desktop</div><div id="deviceDesktopTraffic">0%</div><div id="deviceDesktopClicks">0</div><div id="deviceDesktopProfit">0%</div><div id="deviceDesktopProfitDollar">$0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CHARTS SECTION -->
+            <div class="charts-grid">
+                <div class="section">
+                    <div class="section-title">📊 General Dynamics</div>
+                    <div class="chart-container">
+                        <canvas id="dynamicsChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">📊 Statistics by Templates</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                        <thead>
+                            <tr style="background: #27272a;">
+                                <th style="padding: 12px; text-align: left; color: #a1a1aa; border-bottom: 1px solid #27272a;">Template</th>
+                                <th style="padding: 12px; text-align: right; color: #a1a1aa; border-bottom: 1px solid #27272a;">Spend</th>
+                                <th style="padding: 12px; text-align: right; color: #a1a1aa; border-bottom: 1px solid #27272a;">Rev</th>
+                                <th style="padding: 12px; text-align: right; color: #a1a1aa; border-bottom: 1px solid #27272a;">P/L</th>
+                                <th style="padding: 12px; text-align: right; color: #a1a1aa; border-bottom: 1px solid #27272a;">ROI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTemplatesBody">
+                            <tr style="border-bottom: 1px solid #27272a;">
+                                <td style="padding: 12px;">Loading...</td>
+                                <td colspan="4" style="padding: 12px; text-align: center; color: #a1a1aa;">Fetching data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+    <!-- UPLOAD MODAL -->
+    <div id="uploadModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #1c1c1f; border: 1px solid #27272a; border-radius: 12px; padding: 30px; width: 90%; max-width: 500px;">
+            <h2 style="margin-bottom: 20px; font-size: 18px;">📤 Upload Data File</h2>
+            <input type="file" id="fileInput" accept=".xlsx,.csv" style="display: block; margin-bottom: 15px; padding: 10px; background: #09090b; border: 1px solid #27272a; border-radius: 6px; color: #f4f4f5; width: 100%;">
+            <div style="display: flex; gap: 10px;">
+                <button onclick="uploadFile()" style="flex: 1; background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">Upload</button>
+                <button onclick="closeUploadModal()" style="flex: 1; background: #27272a; color: #a1a1aa; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">Cancel</button>
+            </div>
+            <div id="uploadStatus" style="margin-top: 15px; padding: 10px; border-radius: 6px; display: none; text-align: center; font-size: 14px; border: 1px solid;"></div>
+        </div>
+    </div>
+
+    <!-- MATCH ORPHANS MODAL -->
+    <div id="matchOrphansModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #1c1c1f; border: 1px solid #27272a; border-radius: 12px; padding: 30px; width: 90%; max-width: 600px;">
+            <h2 style="margin-bottom: 20px; font-size: 18px;">🔗 Результаты матчинга</h2>
+            <div id="matchOrphansResult" style="min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                <p style="color: #a1a1aa;">Загружаю...</p>
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button onclick="document.getElementById('matchOrphansModal').style.display = 'none';" style="background: #27272a; color: #a1a1aa; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORPHANS MODAL -->
+    <!-- МОДАЛКА ORPHANS (ОБНОВЛЕННАЯ) -->
+    <div id="orphansModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #1c1c1f; border: 1px solid #27272a; border-radius: 12px; padding: 20px; width: 95%; max-width: 1400px; max-height: 85vh; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0; font-size: 18px;">📍 Orphan Records</h2>
+                <button onclick="closeOrphansModal()" style="background: #27272a; color: #a1a1aa; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 18px;">×</button>
+            </div>
+            
+            <!-- ПОИСК ПО CAMPAIGN_ID -->
+            <div style="margin-bottom: 15px; display: flex; gap: 10px; align-items: center;">
+                <input 
+                    type="text" 
+                    id="orphansSearchInput" 
+                    placeholder="🔍 Поиск по ID кампании (только цифры)..." 
+                    style="flex: 1; padding: 10px 12px; background: #27272a; border: 1px solid #404040; border-radius: 6px; color: #a1a1aa; font-size: 13px; font-family: monospace;"
+                >
+                <button onclick="clearOrphansSearch()" style="padding: 10px 15px; background: #666; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                    ✕ Очистить
+                </button>
+            </div>
+            
+            <!-- ТАБЛИЦА ORPHANS (БЕЗ ДАТЫ) -->
+            <div id="orphansTableContainer" style="flex: 1; overflow-x: auto; overflow-y: auto; border: 1px solid #404040; border-radius: 6px; background: #27272a; margin-bottom: 10px;">
+                <table id="orphansTable" style="width: 100%; border-collapse: collapse; font-size: 12px; color: #a1a1aa;">
+                    <thead style="background: #3f3f46; position: sticky; top: 0; z-index: 10;">
+                        <tr>
+                            <th style="padding: 12px; text-align: left; border-bottom: 1px solid #404040; width: 120px;">🔢 Campaign ID</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 1px solid #404040; width: 140px;">📌 Clean Prefix</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 1px solid #404040;">🏷️ Все токены</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 1px solid #404040; width: 180px;">📂 Источники</th>
+                            <th style="padding: 12px; text-align: center; border-bottom: 1px solid #404040; width: 80px;">📊 Кол-во</th>
+                            <th style="padding: 12px; text-align: right; border-bottom: 1px solid #404040; width: 130px;">💰 Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orphansTableBody">
+                        <tr><td colspan="6" style="padding: 40px; text-align: center; color: #666;">Загрузка orphans...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- СТАТУС И ИНФОРМАЦИЯ -->
+            <div style="padding: 12px; background: #27272a; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #404040;">
+                <span id="orphansCount" style="color: #a1a1aa; font-weight: bold; font-size: 12px;">Orphans: загрузка...</span>
+                <span id="orphansRevenue" style="color: #22c55e; font-weight: bold; font-size: 12px;">💰 Total Revenue: $0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let allOrphansData = [];
+        let currentFilteredData = [];
+
+        function openOrphansModal() {
+            document.getElementById('orphansModal').style.display = 'flex';
+            loadAndGroupOrphans();
+        }
+
+        function closeOrphansModal() {
+            document.getElementById('orphansModal').style.display = 'none';
+            clearOrphansSearch();
+        }
+
+        async function loadAndGroupOrphans() {
+            try {
+                // Получаем период с дашборда (по-умолчанию 7 дней)
+                const periodSelect = document.getElementById('periodSelect');
+                const days = periodSelect ? parseInt(periodSelect.value) : 7;
+                
+                const response = await fetch(`/api/orphans?days=${days}`);
+                const data = await response.json();
+                
+                if (!data.orphans || data.orphans.length === 0) {
+                    document.getElementById('orphansTableBody').innerHTML = 
+                        '<tr><td colspan="6" style="padding: 40px; text-align: center; color: #666;">Orphans не найдены за выбранный период</td></tr>';
+                    document.getElementById('orphansCount').textContent = 'Orphans: 0 групп';
+                    document.getElementById('orphansRevenue').textContent = '💰 Total Revenue: $0';
+                    return;
+                }
+                
+                // Сохраняем данные
+                allOrphansData = data.orphans;
+                currentFilteredData = [...allOrphansData];
+                
+                // Выводим таблицу
+                renderOrphansTable(currentFilteredData);
+                
+                // Статистика
+                const totalRevenue = allOrphansData.reduce((sum, row) => sum + row.revenue_total, 0);
+                document.getElementById('orphansCount').textContent = 
+                    `Orphans: ${data.total_groups} групп (${data.total_orphan_records} записей) | ${data.start_date} - ${data.end_date}`;
+                document.getElementById('orphansRevenue').textContent = `💰 Total Revenue: $${totalRevenue.toFixed(2)}`;
+                
+            } catch (error) {
+                console.error('❌ Ошибка при загрузке orphans:', error);
+                document.getElementById('orphansTableBody').innerHTML = 
+                    `<tr><td colspan="6" style="padding: 20px; color: #ef4444; text-align: center;">❌ Ошибка: ${error.message}</td></tr>`;
+            }
+        }
+
+        function renderOrphansTable(data) {
+            const tbody = document.getElementById('orphansTableBody');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding: 40px; text-align: center; color: #666;">Результаты не найдены</td></tr>';
+                return;
+            }
+            
+            data.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.style.backgroundColor = index % 2 === 0 ? '#1c1c1f' : '#27272a';
+                tr.style.borderBottom = '1px solid #404040';
+                tr.style.cursor = 'pointer';
+                tr.onmouseover = () => tr.style.backgroundColor = '#3f3f46';
+                tr.onmouseout = () => tr.style.backgroundColor = index % 2 === 0 ? '#1c1c1f' : '#27272a';
+                
+                tr.innerHTML = `
+                    <td style="padding: 10px 12px; font-weight: bold; color: #22c55e; font-size: 13px;">${row.campaign_id}</td>
+                    <td style="padding: 10px 12px; font-family: monospace; color: #fbbf24; font-weight: 600; background: rgba(251, 191, 36, 0.1);">${row.clean_prefix}</td>
+                    <td style="padding: 10px 12px; font-family: monospace; color: #a1a1aa; font-size: 11px;" title="${row.full_tokens}">${row.full_tokens}</td>
+                    <td style="padding: 10px 12px; color: #a1a1aa; font-size: 11px;">${row.sources}</td>
+                    <td style="padding: 10px 12px; text-align: center; background: #3f3f46; font-weight: bold; font-size: 13px;">${row.count}</td>
+                    <td style="padding: 10px 12px; text-align: right; font-weight: bold; color: #22c55e; font-size: 13px;">$${row.revenue_total.toFixed(2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearOrphansSearch() {
+            document.getElementById('orphansSearchInput').value = '';
+            currentFilteredData = [...allOrphansData];
+            renderOrphansTable(currentFilteredData);
+            updateOrphansStats();
+        }
+
+        function updateOrphansStats() {
+            const totalRevenue = currentFilteredData.reduce((sum, row) => sum + row.revenue_total, 0);
+            document.getElementById('orphansRevenue').textContent = `💰 Total Revenue: $${totalRevenue.toFixed(2)}`;
+        }
+
+        // ПОИСК в реальном времени (только по campaign_id - цифры)
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('orphansSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const query = e.target.value.trim();
+                    
+                    if (!query) {
+                        currentFilteredData = [...allOrphansData];
+                    } else {
+                        // Фильтруем только по campaign_id (цифры)
+                        currentFilteredData = allOrphansData.filter(row => 
+                            row.campaign_id.includes(query)
+                        );
+                    }
+                    
+                    renderOrphansTable(currentFilteredData);
+                    updateOrphansStats();
+                });
+            }
+        });
+
+        // Закрываем модаль по клику на фон
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('orphansModal');
+            if (event.target === modal) {
+                closeOrphansModal();
+            }
+        });
+    </script>
+
+    <script>
+        // ============================================
+        // MATCH ORPHANS FUNCTION
+        // ============================================
+        async function matchOrphans() {
+            try {
+                // Показать загрузку
+                document.getElementById('matchOrphansResult').innerHTML = '<p style="text-align: center; color: #666;">⏳ Проверяю parents...</p>';
+                document.getElementById('matchOrphansModal').style.display = 'flex';
+                
+                // Запрос к backend
+                const response = await fetch('/api/match-orphans', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // Успешно
+                    document.getElementById('matchOrphansResult').innerHTML = `
+                        <div style="background-color: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #22c55e; width: 100%;">
+                            <h3 style="color: #22c55e; margin-top: 0; font-size: 18px;">✅ Матчинг завершен успешно!</h3>
+                            <div style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Матчинговано:</p>
+                                    <p style="font-size: 28px; font-weight: bold; color: #22c55e; margin: 0;">${data.matched_count}</p>
+                                </div>
+                                <div>
+                                    <p style="color: #666; font-size: 13px; margin-bottom: 5px;">Осталось orphans:</p>
+                                    <p style="font-size: 28px; font-weight: bold; color: #f97316; margin: 0;">${data.remaining_orphans}</p>
+                                </div>
+                            </div>
+                            <p style="color: #666; font-size: 12px; margin-top: 15px; margin-bottom: 0;">Время: ${new Date(data.timestamp).toLocaleString('ru-RU')}</p>
+                        </div>
+                    `;
+                } else {
+                    // Ошибка
+                    document.getElementById('matchOrphansResult').innerHTML = `
+                        <div style="background-color: #fef2f2; padding: 20px; border-radius: 8px; border-left: 4px solid #ef4444; width: 100%;">
+                            <h3 style="color: #ef4444; margin-top: 0;">❌ Ошибка при матчинге</h3>
+                            <p style="color: #666; margin: 0;">${data.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('matchOrphansResult').innerHTML = `
+                    <div style="background-color: #fef2f2; padding: 20px; border-radius: 8px; border-left: 4px solid #ef4444; width: 100%;">
+                        <h3 style="color: #ef4444; margin-top: 0;">❌ Ошибка сети</h3>
+                        <p style="color: #666; margin: 0;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+
+    <!-- AI COUNCIL MODAL -->
+    <div id="aiCouncilModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #1c1c1f; border: 1px solid #27272a; border-radius: 12px; padding: 30px; width: 90%; max-width: 600px;">
+            <h2 style="margin-bottom: 20px; font-size: 18px;">🤖 AI Council</h2>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <a href="#" onclick="openAPIKeysConfig(); return false;" style="background: #27272a; padding: 20px; border-radius: 8px; text-decoration: none; color: #f4f4f5; transition: all 0.2s;">
+                    <div style="font-size: 18px; margin-bottom: 8px;">🔑 API Keys</div>
+                    <div style="color: #a1a1aa; font-size: 14px;">Configure SiliconFlow, Groq, and Google AI keys</div>
+                </a>
+                
+                <a href="/login-config" style="background: #27272a; padding: 20px; border-radius: 8px; text-decoration: none; color: #f4f4f5; transition: all 0.2s;">
+                    <div style="font-size: 18px; margin-bottom: 8px;">⚙️ Config & Prompts</div>
+                    <div style="color: #a1a1aa; font-size: 14px;">Manage AI roles and prompt configuration</div>
+                </a>
+                
+                <a href="/memory-archive" style="background: #27272a; padding: 20px; border-radius: 8px; text-decoration: none; color: #f4f4f5; transition: all 0.2s;">
+                    <div style="font-size: 18px; margin-bottom: 8px;">📚 Memory Archive</div>
+                    <div style="color: #a1a1aa; font-size: 14px;">View conversation history and decisions</div>
+                </a>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: right;">
+                <button onclick="closeAICouncilModal()" style="background: #27272a; color: #a1a1aa; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Keys Config Modal -->
+    <div id="apiKeysModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1001; align-items: center; justify-content: center;">
+        <div style="background: #1c1c1f; border: 1px solid #27272a; border-radius: 12px; padding: 30px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
+            <h2 style="margin-bottom: 10px; font-size: 20px; color: #8b5cf6;">🔑 API Keys Configuration</h2>
+            <p style="color: #a1a1aa; font-size: 13px; margin-bottom: 25px;">Configure API keys for AI agents. All keys are stored securely and never shared.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                
+                <!-- SiliconFlow API -->
+                <div style="background: #27272a; padding: 18px; border-radius: 8px; border-left: 3px solid #8b5cf6;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 16px; font-weight: 600;">🔮 SiliconFlow</span>
+                        <span id="siliconflowStatus" style="font-size: 11px; padding: 3px 8px; background: #3f3f46; border-radius: 12px; color: #a1a1aa;">Not configured</span>
+                    </div>
+                    <p style="color: #a1a1aa; font-size: 12px; margin-bottom: 10px;">
+                        DeepSeek-V3, Qwen models • <a href="https://cloud.siliconflow.cn" target="_blank" style="color: #8b5cf6;">Get API Key →</a>
+                    </p>
+                    <input 
+                        type="password" 
+                        id="siliconflowKey" 
+                        placeholder="sk-..." 
+                        style="width: 100%; padding: 10px; background: #18181b; border: 1px solid #3f3f46; border-radius: 6px; color: #f4f4f5; font-size: 13px; font-family: monospace;"
+                    >
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button onclick="testSiliconFlowAPI()" style="flex: 1; background: #8b5cf6; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Test Connection</button>
+                        <button onclick="saveSiliconFlowKey()" style="flex: 1; background: #22c55e; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Save Key</button>
+                    </div>
+                    <div id="siliconflowTest" style="margin-top: 8px; font-size: 11px; display: none;"></div>
+                </div>
+
+                <!-- Groq API -->
+                <div style="background: #27272a; padding: 18px; border-radius: 8px; border-left: 3px solid #f97316;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 16px; font-weight: 600;">⚡ Groq</span>
+                        <span id="groqStatus" style="font-size: 11px; padding: 3px 8px; background: #3f3f46; border-radius: 12px; color: #a1a1aa;">Not configured</span>
+                    </div>
+                    <p style="color: #a1a1aa; font-size: 12px; margin-bottom: 10px;">
+                        Llama 3.3 70B (Fastest) • <a href="https://console.groq.com" target="_blank" style="color: #f97316;">Get API Key →</a>
+                    </p>
+                    <input 
+                        type="password" 
+                        id="groqKey" 
+                        placeholder="gsk_..." 
+                        style="width: 100%; padding: 10px; background: #18181b; border: 1px solid #3f3f46; border-radius: 6px; color: #f4f4f5; font-size: 13px; font-family: monospace;"
+                    >
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button onclick="testGroqAPI()" style="flex: 1; background: #f97316; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Test Connection</button>
+                        <button onclick="saveGroqKey()" style="flex: 1; background: #22c55e; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Save Key</button>
+                    </div>
+                    <div id="groqTest" style="margin-top: 8px; font-size: 11px; display: none;"></div>
+                </div>
+
+                <!-- Google AI Studio API -->
+                <div style="background: #27272a; padding: 18px; border-radius: 8px; border-left: 3px solid #60a5fa;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 16px; font-weight: 600;">🔮 Google AI Studio</span>
+                        <span id="googleStatus" style="font-size: 11px; padding: 3px 8px; background: #3f3f46; border-radius: 12px; color: #a1a1aa;">Not configured</span>
+                    </div>
+                    <p style="color: #a1a1aa; font-size: 12px; margin-bottom: 10px;">
+                        Gemini 2.0 Flash • <a href="https://aistudio.google.com/apikey" target="_blank" style="color: #60a5fa;">Get API Key →</a>
+                    </p>
+                    <input 
+                        type="password" 
+                        id="googleKey" 
+                        placeholder="AIza..." 
+                        style="width: 100%; padding: 10px; background: #18181b; border: 1px solid #3f3f46; border-radius: 6px; color: #f4f4f5; font-size: 13px; font-family: monospace;"
+                    >
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button onclick="testGoogleAPI()" style="flex: 1; background: #60a5fa; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Test Connection</button>
+                        <button onclick="saveGoogleKey()" style="flex: 1; background: #22c55e; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Save Key</button>
+                    </div>
+                    <div id="googleTest" style="margin-top: 8px; font-size: 11px; display: none;"></div>
+                </div>
+
+                <!-- OpenRouter API -->
+                <div style="background: #27272a; padding: 18px; border-radius: 8px; border-left: 3px solid #a78bfa;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 16px; font-weight: 600;">🔀 OpenRouter</span>
+                        <span id="openrouterStatus" style="font-size: 11px; padding: 3px 8px; background: #3f3f46; border-radius: 12px; color: #a1a1aa;">Not configured</span>
+                    </div>
+                    <p style="color: #a1a1aa; font-size: 12px; margin-bottom: 10px;">
+                        All Models (Fallback) • <a href="https://openrouter.ai" target="_blank" style="color: #a78bfa;">Get API Key →</a>
+                    </p>
+                    <input 
+                        type="password" 
+                        id="openrouterKey" 
+                        placeholder="sk-or-..." 
+                        style="width: 100%; padding: 10px; background: #18181b; border: 1px solid #3f3f46; border-radius: 6px; color: #f4f4f5; font-size: 13px; font-family: monospace;"
+                    >
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button onclick="testOpenRouterAPI()" style="flex: 1; background: #a78bfa; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Test Connection</button>
+                        <button onclick="saveOpenRouterKey()" style="flex: 1; background: #22c55e; color: #fff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;">Save Key</button>
+                    </div>
+                    <div id="openrouterTest" style="margin-top: 8px; font-size: 11px; display: none;"></div>
+                </div>
+
+            </div>
+            
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #27272a; display: flex; justify-content: space-between; align-items: center;">
+                <div style="color: #a1a1aa; font-size: 11px;">
+                    💡 Tip: Test each key before saving to ensure it works
+                </div>
+                <button onclick="closeAPIKeysModal()" style="background: #27272a; color: #f4f4f5; border: none; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openAICouncilModal() {
+            document.getElementById('aiCouncilModal').style.display = 'flex';
+        }
+        
+        function closeAICouncilModal() {
+            document.getElementById('aiCouncilModal').style.display = 'none';
+        }
+
+        function openAPIKeysConfig() {
+            closeAICouncilModal();
+            document.getElementById('apiKeysModal').style.display = 'flex';
+            loadSavedAPIKeys();
+        }
+        
+        function closeAPIKeysModal() {
+            document.getElementById('apiKeysModal').style.display = 'none';
+        }
+
+        // Load saved API keys from backend
+        async function loadSavedAPIKeys() {
+            try {
+                const response = await fetch('/api/ai-council/keys');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Update status badges
+                    if (data.siliconflow) {
+                        document.getElementById('siliconflowStatus').textContent = '✓ Configured';
+                        document.getElementById('siliconflowStatus').style.background = '#22c55e';
+                        document.getElementById('siliconflowStatus').style.color = '#000';
+                    }
+                    if (data.groq) {
+                        document.getElementById('groqStatus').textContent = '✓ Configured';
+                        document.getElementById('groqStatus').style.background = '#22c55e';
+                        document.getElementById('groqStatus').style.color = '#000';
+                    }
+                    if (data.google) {
+                        document.getElementById('googleStatus').textContent = '✓ Configured';
+                        document.getElementById('googleStatus').style.background = '#22c55e';
+                        document.getElementById('googleStatus').style.color = '#000';
+                    }
+                    if (data.openrouter) {
+                        document.getElementById('openrouterStatus').textContent = '✓ Configured';
+                        document.getElementById('openrouterStatus').style.background = '#22c55e';
+                        document.getElementById('openrouterStatus').style.color = '#000';
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading API keys:', e);
+            }
+        }
+
+        // Test SiliconFlow API
+        async function testSiliconFlowAPI() {
+            const key = document.getElementById('siliconflowKey').value;
+            const testDiv = document.getElementById('siliconflowTest');
+            
+            if (!key) {
+                testDiv.style.display = 'block';
+                testDiv.style.color = '#f97316';
+                testDiv.textContent = '⚠️ Please enter an API key first';
+                return;
+            }
+            
+            testDiv.style.display = 'block';
+            testDiv.style.color = '#60a5fa';
+            testDiv.textContent = '⏳ Testing connection...';
+            
+            try {
+                const response = await fetch('/api/ai-council/test-siliconflow', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Connection successful! Model: ' + (result.model || 'Qwen-7B');
+                } else {
+                    testDiv.style.color = '#ef4444';
+                    testDiv.textContent = '✗ Connection failed: ' + (result.error || 'Unknown error');
+                }
+            } catch (e) {
+                testDiv.style.color = '#ef4444';
+                testDiv.textContent = '✗ Error: ' + e.message;
+            }
+        }
+
+        // Save SiliconFlow key
+        async function saveSiliconFlowKey() {
+            const key = document.getElementById('siliconflowKey').value;
+            const testDiv = document.getElementById('siliconflowTest');
+            
+            if (!key) {
+                alert('Please enter an API key first');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai-council/save-key', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({provider: 'siliconflow', api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.display = 'block';
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Key saved successfully!';
+                    document.getElementById('siliconflowStatus').textContent = '✓ Configured';
+                    document.getElementById('siliconflowStatus').style.background = '#22c55e';
+                    document.getElementById('siliconflowStatus').style.color = '#000';
+                    document.getElementById('siliconflowKey').value = '';
+                } else {
+                    alert('Failed to save key: ' + (result.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error saving key: ' + e.message);
+            }
+        }
+
+        // Test Groq API
+        async function testGroqAPI() {
+            const key = document.getElementById('groqKey').value;
+            const testDiv = document.getElementById('groqTest');
+            
+            if (!key) {
+                testDiv.style.display = 'block';
+                testDiv.style.color = '#f97316';
+                testDiv.textContent = '⚠️ Please enter an API key first';
+                return;
+            }
+            
+            testDiv.style.display = 'block';
+            testDiv.style.color = '#60a5fa';
+            testDiv.textContent = '⏳ Testing connection...';
+            
+            try {
+                const response = await fetch('/api/ai-council/test-groq', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Connection successful! Model: ' + (result.model || 'Llama-3.3-70B');
+                } else {
+                    testDiv.style.color = '#ef4444';
+                    testDiv.textContent = '✗ Connection failed: ' + (result.error || 'Unknown error');
+                }
+            } catch (e) {
+                testDiv.style.color = '#ef4444';
+                testDiv.textContent = '✗ Error: ' + e.message;
+            }
+        }
+
+        // Save Groq key
+        async function saveGroqKey() {
+            const key = document.getElementById('groqKey').value;
+            const testDiv = document.getElementById('groqTest');
+            
+            if (!key) {
+                alert('Please enter an API key first');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai-council/save-key', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({provider: 'groq', api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.display = 'block';
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Key saved successfully!';
+                    document.getElementById('groqStatus').textContent = '✓ Configured';
+                    document.getElementById('groqStatus').style.background = '#22c55e';
+                    document.getElementById('groqStatus').style.color = '#000';
+                    document.getElementById('groqKey').value = '';
+                } else {
+                    alert('Failed to save key: ' + (result.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error saving key: ' + e.message);
+            }
+        }
+
+        // Test Google API
+        async function testGoogleAPI() {
+            const key = document.getElementById('googleKey').value;
+            const testDiv = document.getElementById('googleTest');
+            
+            if (!key) {
+                testDiv.style.display = 'block';
+                testDiv.style.color = '#f97316';
+                testDiv.textContent = '⚠️ Please enter an API key first';
+                return;
+            }
+            
+            testDiv.style.display = 'block';
+            testDiv.style.color = '#60a5fa';
+            testDiv.textContent = '⏳ Testing connection...';
+            
+            try {
+                const response = await fetch('/api/ai-council/test-google', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Connection successful! Model: ' + (result.model || 'Gemini-2.0-Flash');
+                } else {
+                    testDiv.style.color = '#ef4444';
+                    testDiv.textContent = '✗ Connection failed: ' + (result.error || 'Unknown error');
+                }
+            } catch (e) {
+                testDiv.style.color = '#ef4444';
+                testDiv.textContent = '✗ Error: ' + e.message;
+            }
+        }
+
+        // Save Google key
+        async function saveGoogleKey() {
+            const key = document.getElementById('googleKey').value;
+            const testDiv = document.getElementById('googleTest');
+            
+            if (!key) {
+                alert('Please enter an API key first');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai-council/save-key', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({provider: 'google', api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.display = 'block';
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Key saved successfully!';
+                    document.getElementById('googleStatus').textContent = '✓ Configured';
+                    document.getElementById('googleStatus').style.background = '#22c55e';
+                    document.getElementById('googleStatus').style.color = '#000';
+                    document.getElementById('googleKey').value = '';
+                } else {
+                    alert('Failed to save key: ' + (result.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error saving key: ' + e.message);
+            }
+        }
+
+        // Test OpenRouter API
+        async function testOpenRouterAPI() {
+            const key = document.getElementById('openrouterKey').value;
+            const testDiv = document.getElementById('openrouterTest');
+            
+            if (!key) {
+                testDiv.style.display = 'block';
+                testDiv.style.color = '#f97316';
+                testDiv.textContent = '⚠️ Please enter an API key first';
+                return;
+            }
+            
+            testDiv.style.display = 'block';
+            testDiv.style.color = '#60a5fa';
+            testDiv.textContent = '⏳ Testing connection...';
+            
+            try {
+                const response = await fetch('/api/ai-council/test-openrouter', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Connection successful!';
+                } else {
+                    testDiv.style.color = '#ef4444';
+                    testDiv.textContent = '✗ Connection failed: ' + (result.error || 'Unknown error');
+                }
+            } catch (e) {
+                testDiv.style.color = '#ef4444';
+                testDiv.textContent = '✗ Error: ' + e.message;
+            }
+        }
+
+        // Save OpenRouter key
+        async function saveOpenRouterKey() {
+            const key = document.getElementById('openrouterKey').value;
+            const testDiv = document.getElementById('openrouterTest');
+            
+            if (!key) {
+                alert('Please enter an API key first');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai-council/save-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({provider: 'openrouter', api_key: key})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testDiv.style.display = 'block';
+                    testDiv.style.color = '#22c55e';
+                    testDiv.textContent = '✓ Key saved successfully!';
+                    document.getElementById('openrouterStatus').textContent = '✓ Configured';
+                    document.getElementById('openrouterStatus').style.background = '#22c55e';
+                    document.getElementById('openrouterStatus').style.color = '#000';
+                    document.getElementById('openrouterKey').value = '';
+                } else {
+                    alert('Failed to save key: ' + (result.error || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error saving key: ' + e.message);
+            }
+        }
+
+
+        function handleDateChange() {
+            const select = document.getElementById('dateRange');
+            const customDiv = document.getElementById('customDatePicker');
+            
+            if (select.value === 'custom') {
+                customDiv.style.display = 'flex';
+            } else {
+                customDiv.style.display = 'none';
+                applyDateFilter();
+                
+                // Обновляем TOP-5
+                var periodMap = {'today': 1, 'last3': 3, 'last7': 7, 'last30': 30};
+                var period = periodMap[select.value] || 7;
+                if (window.loadTopFiveData) loadTopFiveData(period);
+            }
+        }
+        async function loadMetrics(dateFrom = null, dateTo = null, periodLabel = 'All time') {
+            try {
+                let url = '/api/metrics';
+                if (dateFrom && dateTo) {
+                    url += `?date_from=${dateFrom}&date_to=${dateTo}`;
+                }
+                
+                const res = await fetch(url);
+                let data = await res.json();
+                
+                // АВТО-ФИКС: Если сервер прислал массив дней, считаем сумму
+                if (Array.isArray(data)) {
+                    const spend = data.reduce((acc, item) => acc + (item.spend || item.cost || 0), 0);
+                    const revenue = data.reduce((acc, item) => acc + (item.revenue || 0), 0);
+                    const profit = data.reduce((acc, item) => acc + (item.profit || 0), 0);
+                    data = { spend, revenue, profit };
+                }
+                
+                document.getElementById('totalSpend').textContent = '$' + (data.spend || 0).toFixed(2);
+                document.getElementById('totalRevenue').textContent = '$' + (data.revenue || 0).toFixed(2);
+                document.getElementById('totalProfit').textContent = '$' + (data.profit || 0).toFixed(2);
+                
+                // Обновляю лейбл периода
+                document.querySelectorAll('.metric-label-period').forEach(el => {
+                    el.textContent = periodLabel;
+                });
+            } catch (e) {
+                console.error('Error loading metrics:', e);
+            }
+        }
+        
+        function convertDate(dateStr) {
+            if (dateStr.includes('.')) {
+                const parts = dateStr.split('.');
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function applyDateFilter() {
+            const select = document.getElementById('dateRange');
+            let dateFrom = null;
+            let dateTo = null;
+            let periodLabel = '';
+            
+            if (select.value === 'custom') {
+                let rawDateFrom = document.getElementById('dateFrom').value;
+                let rawDateTo = document.getElementById('dateTo').value;
+                
+                if (!rawDateFrom || !rawDateTo) {
+                    alert('Please select both dates');
+                    return;
+                }
+                
+                dateFrom = convertDate(rawDateFrom);
+                dateTo = convertDate(rawDateTo);
+                periodLabel = `${rawDateFrom} to ${rawDateTo}`;
+            } else {
+                const today = new Date();
+                dateTo = today.toISOString().split('T')[0];
+                
+                switch(select.value) {
+                    case 'today':
+                        dateFrom = dateTo;
+                        periodLabel = 'Today';
+                        break;
+                    case 'yesterday':
+                        const yesterday = new Date(today);
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        dateFrom = yesterday.toISOString().split('T')[0];
+                        dateTo = dateFrom;
+                        periodLabel = 'Yesterday';
+                        break;
+                    case 'last3':
+                        const three = new Date(today);
+                        three.setDate(three.getDate() - 2);
+                        dateFrom = three.toISOString().split('T')[0];
+                        periodLabel = 'Last 3 days';
+                        break;
+                    case 'last7':
+                        const week = new Date(today);
+                        week.setDate(week.getDate() - 6);
+                        dateFrom = week.toISOString().split('T')[0];
+                        periodLabel = 'Last 7 days';
+                        break;
+                    case 'last30':
+                        const month = new Date(today);
+                        month.setDate(month.getDate() - 29);
+                        dateFrom = month.toISOString().split('T')[0];
+                        periodLabel = 'Last 30 days';
+                        break;
+                }
+            }
+            
+            loadMetrics(dateFrom, dateTo, periodLabel);
+            loadOSSplit(dateFrom, dateTo);
+            loadDeviceSplit(dateFrom, dateTo);
+            loadStatsTemplates(dateFrom, dateTo);
+            loadDynamicsChart(dateFrom, dateTo);
+            
+            // Обновляем TOP-5 с соответствующим периодом
+            const periodMap = {'today': 1, 'yesterday': 1, 'last3': 3, 'last7': 7, 'last30': 30};
+            let period = periodMap[select.value] || 7;
+            
+            // Для custom range вычисляем количество дней
+            if (select.value === 'custom' && dateFrom && dateTo) {
+                const from = new Date(dateFrom);
+                const to = new Date(dateTo);
+                period = Math.ceil((to - from) / (1000 * 60 * 60 * 24)) + 1;
+            }
+            
+            // Передаем период И конкретные даты в TOP-5
+            if (window.loadTopFiveData) loadTopFiveData(period, dateFrom, dateTo);
+        }
+
+        async function clearBotCache() {
+            if (!confirm('Clear bot cache? Next TOP-5 request will recalculate (~1 min)')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/clear-cache', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    alert('✅ Cache cleared!\n\n' + result.message + '\n\nNext TOP-5 load will recalculate data.');
+                } else {
+                    alert('⚠️ Error clearing cache: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error clearing cache:', error);
+                alert('❌ Error clearing cache');
+            }
+        }
+        
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'flex';
+        }
+        
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadStatus').style.display = 'none';
+        }
+        
+        async function uploadFile() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            const form = new FormData();
+            form.append('file', file);
+            
+            const status = document.getElementById('uploadStatus');
+            status.textContent = '⏳ Uploading...';
+            status.style.display = 'block';
+            status.style.background = 'rgba(59, 130, 246, 0.2)';
+            status.style.color = '#3b82f6';
+            status.style.borderColor = '#3b82f6';
+            
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: form });
+                const data = await res.json();
+                
+                status.textContent = data.message;
+                if (data.status === 'success') {
+                    status.style.background = 'rgba(16, 185, 129, 0.2)';
+                    status.style.color = '#10b981';
+                    status.style.borderColor = '#10b981';
+                    setTimeout(() => {
+                        closeUploadModal();
+                        loadMetrics();
+                    }, 1500);
+                } else {
+                    status.style.background = 'rgba(239, 68, 68, 0.2)';
+                    status.style.color = '#ef4444';
+                    status.style.borderColor = '#ef4444';
+                }
+            } catch (e) {
+                status.textContent = '❌ Error: ' + e.message;
+                status.style.background = 'rgba(239, 68, 68, 0.2)';
+                status.style.color = '#ef4444';
+                status.style.borderColor = '#ef4444';
+            }
+        }
+
+        async function loadOSSplit(dateFrom, dateTo) {
+            try {
+                let url = '/api/os-split';
+                if (dateFrom && dateTo) {
+                    url += `?date_from=${dateFrom}&date_to=${dateTo}`;
+                }
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                    ['iOS', 'Android', 'Other'].forEach(os => {
+                // Ищем ключ (ios или iOS)
+                const key = Object.keys(data).find(k => k.toLowerCase() === os.toLowerCase());
+                const item = data[key] || {}; 
+                
+                // ВАЖНО: Добавил префикс 'os' перед ${os}
+                const el = document.getElementById(`os${os}Traffic`);
+                if (el) {
+                    el.textContent = Math.round(item.traffic_pct || 0) + '%';
+                    document.getElementById(`os${os}Clicks`).textContent = (item.clicks || 0).toLocaleString();
+                    document.getElementById(`os${os}Profit`).textContent = Math.round(item.profit_pct || 0) + '%';
+                    document.getElementById(`os${os}ProfitDollar`).textContent = '$' + Math.round(item.profit || 0);
+                }
+            });
+            } catch (e) {
+                console.error('Error loading OS split:', e);
+            }
+        }
+
+        async function loadDeviceSplit(dateFrom, dateTo) {
+            try {
+                let url = '/api/device-split';
+                if (dateFrom && dateTo) {
+                    url += `?date_from=${dateFrom}&date_to=${dateTo}`;
+                }
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                ['Mobile', 'Tablet', 'Desktop'].forEach(device => {
+                // ВАЖНО: Добавил префикс 'device' перед ${device}
+                const el = document.getElementById(`device${device}Traffic`);
+                if (el) {
+                    el.textContent = Math.round(data[device]?.traffic_pct || 0) + '%';
+                    document.getElementById(`device${device}Clicks`).textContent = (data[device]?.clicks || 0).toLocaleString();
+                    document.getElementById(`device${device}Profit`).textContent = Math.round(data[device]?.profit_pct || 0) + '%';
+                    document.getElementById(`device${device}ProfitDollar`).textContent = '$' + Math.round(data[device]?.profit || 0);
+                }
+            });
+            } catch (e) {
+                console.error('Error loading device split:', e);
+            }
+        }
+
+
+        async function loadStatsTemplates(dateFrom = null, dateTo = null) {
+            try {
+                console.log('Loading Statistics by Templates...', { dateFrom, dateTo });
+                
+                let url = '/api/templates-stats';
+                if (dateFrom && dateTo) {
+                    url += `?date_from=${dateFrom}&date_to=${dateTo}`;
+                }
+                
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                console.log('Templates Stats Response:', data);
+                
+                const tbody = document.getElementById('statsTemplatesBody');
+                tbody.innerHTML = '';
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    data.forEach(t => {
+                        // Фильтр: если clicks < 100, не выводим
+                        if (t.clicks && t.clicks < 100) {
+                            return;
+                        }
+                        const row = `<tr style="border-bottom: 1px solid #27272a;">
+                            <td style="padding: 12px;">${t.template}</td>
+                            <td style="padding: 12px; text-align: right;">$${t.spend.toFixed(0)}</td>
+                            <td style="padding: 12px; text-align: right;">$${t.revenue.toFixed(0)}</td>
+                            <td style="padding: 12px; text-align: right; color: ${t.pl >= 0 ? '#10b981' : '#ef4444'};">$${t.pl.toFixed(0)}</td>
+                            <td style="padding: 12px; text-align: right; color: ${t.roi >= 0 ? '#10b981' : '#ef4444'};">${t.roi.toFixed(0)}%</td>
+                        </tr>`;
+                        tbody.innerHTML += row;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="padding: 12px; text-align: center; color: #a1a1aa;">No data</td></tr>';
+                }
+            } catch (e) {
+                console.error('Error loading stats templates:', e);
+            }
+        }
+        let dynamicsChartInstance = null;
+        async function loadDynamicsChart(dateFrom = null, dateTo = null) {
+            try {
+                console.log('Loading General Dynamics...', { dateFrom, dateTo });
+                
+                let url = '/api/dynamics';
+                if (dateFrom && dateTo) {
+                    url += `?date_from=${dateFrom}&date_to=${dateTo}`;
+                }
+                
+                const res = await fetch(url);
+                const apiData = await res.json();
+                
+                console.log('API Response:', apiData);
+                
+                if (apiData.error) {
+                    console.error('API error:', apiData.error);
+                    return;
+                }
+                
+                // Адаптер: если пришел массив, кладем в объект
+                let data = apiData;
+                if (Array.isArray(apiData)) {
+                    data = { dynamics: apiData };
+                }
+                
+                if (!data.dynamics || data.dynamics.length === 0) {
+                    console.log('No dynamics data');
+                    return;
+                }
+                
+                // Подготовка данных для графика
+                const labels = data.dynamics.map(d => d.date);
+                const costData = data.dynamics.map(d => d.cost);
+                const revenueData = data.dynamics.map(d => d.revenue);
+                const trafficData = data.dynamics.map(d => d.clicks / 10);  // КЛЮЧЕВОЕ: делим на 10 для масштабирования
+                const profitData = data.dynamics.map(d => d.profit);
+                
+                console.log('Chart data:', {
+                    firstDate: labels[0],
+                    dataPoints: labels.length,
+                    sample: { date: labels[0], cost: costData[0], revenue: revenueData[0], traffic: trafficData[0] }
+                });
+                
+                const chartCanvas = document.getElementById('dynamicsChart');
+                if (!chartCanvas) {
+                    console.error('Canvas #dynamicsChart not found');
+                    return;
+                }
+                
+                if (dynamicsChartInstance) {
+                    dynamicsChartInstance.destroy();
+                }
+                
+                const ctx = chartCanvas.getContext('2d');
+                dynamicsChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Revenue',
+                                data: revenueData,
+                                borderColor: '#10b981',     // Зелёная
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 2,
+                                fill: false
+                            },
+                            {
+                                label: 'Cost',
+                                data: costData,
+                                borderColor: '#ef4444',     // Красная
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 2,
+                                fill: false
+                            },
+                            {
+                                label: 'Traffic (÷10)',
+                                data: trafficData,
+                                borderColor: '#3b82f6',     // Синяя
+                                borderDash: [5, 5],         // Пунктир
+                                backgroundColor: 'transparent',
+                                tension: 0.4,
+                                borderWidth: 2,
+                                fill: false
+                            },
+                            {
+                                label: 'Profit',
+                                data: profitData,
+                                borderColor: '#8b5cf6',
+                                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 2,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { color: '#a1a1aa' }
+                            }
+                        },
+                        scales: {
+                            // ОДНА оси Y для всех трёх метрик (Traffic уже делённый на 10)
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                grid: { color: '#27272a' },
+                                ticks: { color: '#a1a1aa' }
+                            },
+                            x: {
+                                grid: { color: '#27272a' },
+                                ticks: { color: '#a1a1aa' }
+                            }
+                        }
+                    }
+                });
+                
+                console.log('✓ General Dynamics chart loaded successfully');
+            } catch (e) {
+                console.error('Error loading dynamics chart:', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMetrics();
+            loadOSSplit();
+            loadDeviceSplit();
+            loadStatsTemplates();
+            loadDynamicsChart();
+        });
+    </script>
+
+<!-- GENERAL ANALYSIS BY SOURCES -->
+<div class="card" style="grid-column: 1 / -1; margin-top: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="margin: 0;">📊 GENERAL ANALYSIS BY SOURCES</h3>
+        <select id="sourceFilterDropdown" style="padding: 8px 12px; background-color: #27272a; border: 1px solid #52525b; border-radius: 6px; color: #fafafa; cursor: pointer; font-size: 14px;">
+            <option value="">All Sources</option>
+        </select>
+    </div>
+    
+    <div style="overflow-y: auto; max-height: 500px; border: 1px solid #27272a; border-radius: 8px;">
+        <table style="border-collapse: collapse; font-size: 11px; width: 100%; table-layout: fixed;">
+            <thead style="position: sticky; top: 0; background-color: #18181b; z-index: 10;">
+                <tr style="border-bottom: 1px solid #27272a;" id="dateHeaderRow"></tr>
+            </thead>
+            <tbody id="analysisTableBody"></tbody>
+        </table>
+    </div>
+
+<!-- TOP-5 SCALE OPPORTUNITIES -->
+<div class="top5-grid" style="height: 600px;">
+    <div style="flex: 1; display: flex;">
+        <div style="background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 16px; flex: 1; display: flex; flex-direction: column;">
+            <h2 style="margin: 0 0 8px 0; font-size: 18px; flex-shrink: 0;">🏆 TOP-5 SCALE OPPORTUNITIES <span style="background: #22c55e; color: #000; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">LIVE</span></h2>
+            <div style="color: #71717a; font-size: 11px; margin-bottom: 14px; flex-shrink: 0;">Updated: <span id="topFiveTime">--:--</span> • Period: <span id="topFivePeriodSpan">7 days</span></div>
+            <div id="topFiveLoading" style="text-align: center; padding: 40px; color: #71717a;">Loading...</div>
+            <div id="topFiveCardsContainer" style="display: none; overflow-y: auto; flex: 1;"></div>
+            <div id="topFiveErrorDiv" style="display: none; padding: 20px; background: rgba(239,68,68,0.1); border-left: 3px solid #ef4444; border-radius: 4px; color: #fca5a5;"></div>
+        </div>
+    </div>
+    <div style="flex: 1; display: flex;">
+        <div style="background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 16px; flex: 1; display: flex; flex-direction: column;">
+            <h2 style="margin: 0 0 8px 0; font-size: 18px; flex-shrink: 0;">🧠 AI СОВЕТ - АНАЛИЗ КАМПАНИЙ <span style="background: #8b5cf6; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">8 AI РОЛЕЙ</span></h2>
+            <div style="color: #71717a; font-size: 11px; margin-bottom: 14px; flex-shrink: 0;">Кликните на кампанию для анализа • OpenRouter + Google + Groq</div>
+            
+            <!-- Пустое состояние -->
+            <div id="aiCouncilEmpty" style="text-align: center; color: #71717a; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <div style="font-size: 64px; margin-bottom: 16px;">🤖</div>
+                <div style="font-size: 16px; margin-bottom: 8px; font-weight: 600;">Выберите кампанию из TOP-5</div>
+                <div style="font-size: 13px; opacity: 0.7;">8 AI ролей проанализируют её со всех сторон</div>
+            </div>
+            
+            <!-- Загрузка -->
+            <div id="aiCouncilLoading" style="display: none; text-align: center; color: #71717a; flex: 1; flex-direction: column; justify-content: center; align-items: center;">
+                <div style="font-size: 64px; margin-bottom: 16px;">⚡</div>
+                <div style="font-size: 16px; margin-bottom: 8px; font-weight: 600;">AI Совет анализирует...</div>
+                <div style="font-size: 13px; opacity: 0.7;" id="aiCouncilLoadingText">Пожалуйста, подождите</div>
+            </div>
+            
+            <!-- Результаты -->
+            <div id="aiCouncilResults" style="display: none; flex: 1; min-height: 0;">
+                <div style="height: 100%; display: flex; flex-direction: column;">
+                    <div style="background: #27272a; border-radius: 6px; padding: 12px; margin-bottom: 12px; flex-shrink: 0;">
+                        <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;" id="aiCouncilCampaignName">Название кампании</div>
+                        <div style="font-size: 11px; color: #71717a;" id="aiCouncilTimestamp">Анализ от --:--</div>
+                    </div>
+                    
+                    <!-- Роли с прокруткой -->
+                    <div id="aiCouncilRolesContainer" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 4px; flex: 1; min-height: 0;">
+                        <!-- Карточки ролей будут здесь -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ошибка -->
+            <div id="aiCouncilError" style="display: none; padding: 20px; background: rgba(239,68,68,0.1); border-left: 3px solid #ef4444; border-radius: 4px; color: #fca5a5;"></div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+
+async function loadAnalysisBySourcesData(trafficSource = '') {
+    try {
+        let url = '/api/analysis-by-sources';
+        if (trafficSource) url += '?traffic_source=' + encodeURIComponent(trafficSource);
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.length) {
+            renderAnalysisTable(data);
+        }
+    } catch (e) { console.error('Error:', e); }
+}
+
+function renderAnalysisTable(data) {
+    if (!data || !data.length) return;
+    const allDates = data[0].dates || [];
+    // Фиксированная ширина для Campaign и Spend
+    const campaignWidth = 30;
+    const token1Width = 10;
+    const spendWidth = 8;
+    const dateWidth = Math.floor((100 - campaignWidth - token1Width - spendWidth) / allDates.length);
+    
+    let headerRow = '<th style="width: ' + token1Width + '%; padding: 4px; text-align: center; background: #18181b; font-size: 11px;">Token1</th>';
+    headerRow += '<th style="width: ' + campaignWidth + '%; padding: 4px; text-align: left; background: #18181b; font-size: 12px; border-left: 1px solid #27272a;">Campaign</th>';
+    headerRow += '<th style="width: ' + spendWidth + '%; padding: 4px; text-align: center; background: #18181b; font-size: 9px; border-left: 1px solid #27272a;">Spend</th>';
+    allDates.forEach(date => {
+        headerRow += '<th style="width: ' + dateWidth + '%; padding: 2px; text-align: center; background: #18181b; font-size: 9px; border-left: 1px solid #27272a;">' + date.substring(5) + '</th>';
+    });
+    document.getElementById('dateHeaderRow').innerHTML = headerRow;
+    
+    let tbody = document.getElementById('analysisTableBody');
+    tbody.innerHTML = '';
+    
+    data.forEach(campaign => {
+        let row = '<tr style="border-bottom: 1px solid #27272a;"><td style="width: ' + token1Width + '%; padding: 4px; text-align: center; color: #a3a3a3; background: #1a1a1a; border-right: 1px solid #27272a; font-size: 10px;">' + ((campaign.token1 || '-').replace(/_.*$/, '')) + '</td>';
+        row += '<td style="width: ' + campaignWidth + '%; padding: 4px; color: #fafafa; background: #1a1a1a; border-right: 1px solid #27272a; font-size: 12px; word-break: break-word;">';
+        let name = campaign.campaign.replace('Mediabuys - ', '').replace(' - Ivan M', '').replace(' - Ivan M (clone)', '');
+        row += name + '</td>';
+        row += '<td style="width: ' + spendWidth + '%; padding: 4px; text-align: center; color: #fafafa; background: #1a1a1a; border-right: 1px solid #27272a; font-size: 9px;">' + Math.round(campaign.total_cost) + '</td>';
+        
+        allDates.forEach(date => {
+            const dayData = campaign.daily_profit[date];
+            if (dayData) {
+                const roi = dayData.roi;
+                let bgColor = roi >= 10 ? '#064e3b' : (roi >= -10 ? '#713f12' : '#7f1d1d');
+                let textColor = roi >= 10 ? '#86efac' : (roi >= -10 ? '#fbbf24' : '#fca5a5');
+                row += '<td style="width: ' + dateWidth + '%; padding: 2px; text-align: center; border-left: 1px solid #27272a; background: ' + bgColor + '; color: ' + textColor + '; font-weight: 600; font-size: 9px;">' + Math.round(dayData.profit) + '</td>';
+            } else {
+                row += '<td style="width: ' + dateWidth + '%; padding: 2px; text-align: center; border-left: 1px solid #27272a; color: #666; font-size: 9px;">-</td>';
+            }
+        });
+        row += '</tr>';
+        tbody.innerHTML += row;
+    });
+}
+
+    async function loadTrafficSources() {
+    try {
+        const res = await fetch('/api/traffic-sources');
+        const data = await res.json();
+        const dropdown = document.getElementById('sourceFilterDropdown');
+        const allOption = dropdown.options[0];
+        dropdown.innerHTML = '';
+        dropdown.appendChild(allOption);
+        if (data.sources) data.sources.forEach(source => {
+            const option = document.createElement('option');
+            option.value = source;
+            option.textContent = source;
+            dropdown.appendChild(option);
+        });
+    } catch (e) { console.error('Error:', e); }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadTrafficSources();
+    loadAnalysisBySourcesData();
+    document.getElementById('sourceFilterDropdown').addEventListener('change', e => loadAnalysisBySourcesData(e.target.value));
+});
+
+async function loadTopFiveData(period, dateFrom = null, dateTo = null) {
+    const loadingDiv = document.getElementById('topFiveLoading');
+    const cardsDiv = document.getElementById('topFiveCardsContainer');
+    const errorDiv = document.getElementById('topFiveErrorDiv');
+    const periodSpan = document.getElementById('topFivePeriodSpan');
+    const timeSpan = document.getElementById('topFiveTime');
+    
+    // Сохраняем текущий период и даты
+    currentTopFivePeriod = period;
+    currentDateFrom = dateFrom;
+    currentDateTo = dateTo;
+    
+    if (loadingDiv) loadingDiv.style.display = 'block';
+    if (cardsDiv) cardsDiv.style.display = 'none';
+    if (errorDiv) errorDiv.style.display = 'none';
+    if (periodSpan) periodSpan.textContent = period + ' days';
+    
+    try {
+        // Формируем URL с параметрами
+        let url = '/api/bot-top5?period_days=' + period;
+        if (dateFrom && dateTo) {
+            url += '&date_from=' + encodeURIComponent(dateFrom) + '&date_to=' + encodeURIComponent(dateTo);
+        }
+        
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('API error');
+        const result = await response.json();
+        const campaigns = result.data || result;
+        if (!campaigns || !campaigns.length) throw new Error('No data');
+        
+        const now = new Date();
+        if (timeSpan) timeSpan.textContent = now.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit'});
+        if (cardsDiv) cardsDiv.innerHTML = '';
+        campaigns.forEach(function(c, i) { cardsDiv.appendChild(buildTopFiveCard(c, i+1)); });
+        if (loadingDiv) loadingDiv.style.display = 'none';
+        if (cardsDiv) cardsDiv.style.display = 'block';
+    } catch (e) {
+        if (loadingDiv) loadingDiv.style.display = 'none';
+        if (errorDiv) { errorDiv.style.display = 'block'; errorDiv.innerHTML = 'Error: ' + e.message; }
+    }
+}
+
+function buildTopFiveCard(c, r) {
+    const card = document.createElement('div');
+    const sc = getTopFiveScoreColor(c.bot_score);
+    const vc = getTopFiveVerdictColor(c.verdict);
+    const em = {'SCALE':'📈', 'OPTIMIZE':'📊', 'HOLD':'⏸️', 'TEST':'🧪', 'STOP':'❌'}[c.verdict] || '📊';
+    card.style.cssText = 'background:#1f1f23;border:2px solid #27272a;border-radius:8px;padding:14px;margin-bottom:12px;';
+    
+    // Добавляем data атрибуты для AI Council
+    card.setAttribute('data-campaign-id', c.campaign_id);
+    card.setAttribute('data-campaign-name', c.traffic_source + ' - ' + c.campaign_id);
+    
+    let h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px;"><div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;"><span style="color:#fafafa;font-size:13px;font-weight:600;white-space:nowrap;">' + c.traffic_source + ' - ' + c.campaign_id + '</span><span style="color:#a1a1aa;font-size:12px;white-space:nowrap;">ROI ' + c.roi.toFixed(0) + '% • Profit $' + c.profit.toFixed(0) + ' • Spend $' + c.spend.toFixed(0) + ' • Clicks ' + (c.clicks || 0) + ' • Conv ' + (c.conversions || 0) + '</span></div><div style="background:' + sc + ';color:#000;padding:6px 12px;border-radius:6px;font-weight:700;font-size:16px;flex-shrink:0;">' + Math.round(c.bot_score) + '%</div></div>';
+    h += '<div style="background:' + vc + '20;border-left:3px solid ' + vc + ';padding:10px;border-radius:4px;"><div style="color:' + vc + ';font-weight:600;font-size:12px;line-height:1.6;white-space:pre-line;font-family:monospace;">' + (c.reasoning || c.verdict) + '</div></div>';
+    
+    // Новый блок управления
+    h += '<div style="background:#2A2A2A;border:1px solid #444;padding:15px;border-radius:8px;margin-top:12px;">';
+    h += '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">';
+    
+    // Радиокнопки (выбрана рекомендация бота по умолчанию)
+    h += '<div style="display:flex;gap:12px;">';
+    h += '<label style="display:flex;align-items:center;gap:4px;cursor:pointer;color:#FFF;font-size:12px;"><input type="radio" name="decision_' + c.campaign_id + '" value="SCALE"' + (c.verdict === 'SCALE' ? ' checked' : '') + ' style="cursor:pointer;"><span>SCALE</span></label>';
+    h += '<label style="display:flex;align-items:center;gap:4px;cursor:pointer;color:#FFF;font-size:12px;"><input type="radio" name="decision_' + c.campaign_id + '" value="HOLD"' + (c.verdict === 'HOLD' ? ' checked' : '') + ' style="cursor:pointer;"><span>HOLD</span></label>';
+    h += '<label style="display:flex;align-items:center;gap:4px;cursor:pointer;color:#FFF;font-size:12px;"><input type="radio" name="decision_' + c.campaign_id + '" value="OPTIMIZE"' + (c.verdict === 'OPTIMIZE' ? ' checked' : '') + ' style="cursor:pointer;"><span>OPTIMIZE</span></label>';
+    h += '</div>';
+    
+    // Dropdown для дней
+    h += '<div style="display:flex;align-items:center;gap:6px;">';
+    h += '<span style="color:#A1A1AA;font-size:11px;">Hide for:</span>';
+    h += '<select id="hide_days_' + c.campaign_id + '" style="padding:6px 10px;background:#1A1A1A;color:#FFF;border:1px solid #444;border-radius:4px;font-size:11px;cursor:pointer;">';
+    for(let d=1; d<=7; d++) {
+        h += '<option value="' + d + '"' + (d === 3 ? ' selected' : '') + '>' + d + ' day' + (d > 1 ? 's' : '') + '</option>';
+    }
+    h += '</select>';
+    h += '</div>';
+    
+    // Кнопка Apply
+    h += '<button class="apply-decision-btn" data-campaign-id="' + c.campaign_id + '" style="padding:8px 20px;background:#28A745;color:#FFF;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;">Apply</button>';
+    
+    // Кнопка Call AI Council
+    h += '<button class="ai-analyze-btn" data-campaign-id="' + c.campaign_id + '" style="padding:8px 20px;background:#4A90E2;color:#FFF;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;opacity:0.75;flex-shrink:0;">Call AI Council</button>';
+    
+    h += '</div>';
+    h += '</div>';
+    card.innerHTML = h;
+    
+    // Обработчик для кнопки Apply
+    const applyBtn = card.querySelector('.apply-decision-btn');
+    if (applyBtn) {
+        applyBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const campaignId = this.getAttribute('data-campaign-id');
+            
+            // Получаем выбранное решение (radio)
+            const selectedRadio = document.querySelector('input[name="decision_' + campaignId + '"]:checked');
+            if (!selectedRadio) {
+                alert('Please select a decision (SCALE/HOLD/OPTIMIZE)');
+                return;
+            }
+            const decision = selectedRadio.value;
+            
+            // Получаем количество дней
+            const hideDaysSelect = document.getElementById('hide_days_' + campaignId);
+            const hideDays = hideDaysSelect ? hideDaysSelect.value : '3';
+            
+            // Отправляем данные
+            applyUserDecision(campaignId, c.verdict, decision, hideDays, c);
+        });
+        applyBtn.addEventListener('mouseenter', function() { this.style.background = '#218838'; });
+        applyBtn.addEventListener('mouseleave', function() { this.style.background = '#28A745'; });
+    }
+    
+    // Обработчик для кнопки Call AI Council
+    const analyzeBtn = card.querySelector('.ai-analyze-btn');
+    if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const campaignId = this.getAttribute('data-campaign-id');
+            analyzeWithAICouncil(campaignId, c.traffic_source + ' - ' + c.campaign_id);
+        });
+        analyzeBtn.addEventListener('mouseenter', function() { this.style.background = '#357ABD'; this.style.opacity = '1'; });
+        analyzeBtn.addEventListener('mouseleave', function() { this.style.background = '#4A90E2'; this.style.opacity = '0.75'; });
+    }
+    
+    return card;
+}
+
+function getTopFiveScoreColor(s) { if(s>=80)return'#22c55e'; if(s>=70)return'#60a5fa'; if(s>=50)return'#fbbf24'; if(s>=30)return'#f97316'; return'#ef4444'; }
+function getTopFiveVerdictColor(v) { const c={'SCALE':'#22c55e','OPTIMIZE':'#60a5fa','HOLD':'#fbbf24','TEST':'#f97316','STOP':'#ef4444'}; return c[v]||'#a1a1aa'; }
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Загружаем TOP-5 при загрузке страницы с дефолтным периодом
+    var sel = document.getElementById('dateRange');
+    if(sel) {
+        var periodMap = {'today': 1, 'yesterday': 1, 'last3': 3, 'last7': 7, 'last30': 30};
+        var period = periodMap[sel.value] || 7;
+        if(window.loadTopFiveData) loadTopFiveData(period);
+    }
+});
+
+// ============================================
+// USER DECISION & LEARNING SYSTEM
+// ============================================
+
+async function applyUserDecision(campaignId, botRecommendation, userDecision, hideDays, campaignData) {
+    console.log('💾 Applying user decision:', {
+        campaign: campaignId,
+        bot: botRecommendation,
+        user: userDecision,
+        hide: hideDays + ' days'
+    });
+    
+    try {
+        // Отправляем решение на бэкенд для обучения
+        const response = await fetch('/api/user-decision', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                campaign_id: campaignId,
+                bot_recommendation: botRecommendation,
+                user_decision: userDecision,
+                hide_days: parseInt(hideDays),
+                date: new Date().toISOString(),
+                metrics: {
+                    roi: campaignData.roi,
+                    profit: campaignData.profit,
+                    spend: campaignData.spend,
+                    volatility: campaignData.stability ? campaignData.stability.volatility_score : 0,
+                    bot_score: campaignData.bot_score
+                }
+            })
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            console.log('✅ Decision saved:', result);
+            
+            // Показываем уведомление
+            alert('✅ Decision applied!\n\n' +
+                  'Campaign: ' + campaignId + '\n' +
+                  'Your choice: ' + userDecision + '\n' +
+                  'Hidden for: ' + hideDays + ' days\n\n' +
+                  'Bot will learn from your decision.');
+            
+            // Перезагружаем TOP-5 (кампания будет скрыта)
+            if (window.loadTopFiveData) {
+                loadTopFiveData(currentTopFivePeriod, currentDateFrom, currentDateTo);
+            }
+        } else {
+            throw new Error('Failed to save decision');
+        }
+    } catch (error) {
+        console.error('❌ Error saving decision:', error);
+        alert('⚠️ Error saving decision. Please try again.');
+    }
+}
+
+// ============================================
+// AI COUNCIL ANALYSIS
+// ============================================
+
+// Глобальные переменные для хранения текущего периода и дат
+let currentTopFivePeriod = 7;
+let currentDateFrom = null;
+let currentDateTo = null;
+
+async function analyzeWithAICouncil(campaignId, campaignName, periodDays = null) {
+    // Используем сохраненный период, если не указан явно
+    periodDays = periodDays || currentTopFivePeriod;
+    console.log('🧠 AI Council analyzing:', campaignId);
+    
+    // Показываем загрузку
+    document.getElementById('aiCouncilEmpty').style.display = 'none';
+    document.getElementById('aiCouncilResults').style.display = 'none';
+    document.getElementById('aiCouncilError').style.display = 'none';
+    document.getElementById('aiCouncilLoading').style.display = 'block';
+    
+    try {
+        // Формируем запрос с датами
+        const requestBody = {
+            campaign_id: campaignId,
+            period_days: periodDays
+        };
+        
+        // Добавляем даты если они указаны
+        if (currentDateFrom && currentDateTo) {
+            requestBody.date_from = currentDateFrom;
+            requestBody.date_to = currentDateTo;
+        }
+        
+        const response = await fetch('/api/ai-council/analyze-campaign', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(requestBody)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            displayAICouncilResults(result.data);
+        } else {
+            showAICouncilError(result.error || 'Unknown error');
+        }
+    } catch (e) {
+        console.error('AI Council error:', e);
+        showAICouncilError(e.message);
+    }
+}
+
+function displayAICouncilResults(data) {
+    // Скрываем загрузку
+    document.getElementById('aiCouncilLoading').style.display = 'none';
+    document.getElementById('aiCouncilResults').style.display = 'flex';
+    
+    // Название кампании и время
+    document.getElementById('aiCouncilCampaignName').textContent = data.campaign_name || data.campaign_id;
+    const timestamp = new Date(data.timestamp).toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
+    document.getElementById('aiCouncilTimestamp').textContent = `Проанализировано в ${timestamp}`;
+    
+    // Роли
+    const rolesContainer = document.getElementById('aiCouncilRolesContainer');
+    rolesContainer.innerHTML = '';
+    
+    const roles = {
+        'bot_pro': {icon: '👍', name: 'БОТ ЗА', color: '#22c55e'},
+        'bot_con': {icon: '👎', name: 'БОТ ПРОТИВ', color: '#ef4444'},
+        'analyst': {icon: '📊', name: 'АНАЛИТИК', color: '#3b82f6'},
+        'strategist': {icon: '🎯', name: 'СТРАТЕГ', color: '#8b5cf6'},
+        'risk': {icon: '⚠️', name: 'РИСК-МЕНЕДЖЕР', color: '#f59e0b'},
+        'monetization': {icon: '💰', name: 'МОНЕТИЗАЦИЯ', color: '#10b981'},
+        'visionary': {icon: '🔮', name: 'ВИЗИОНЕР', color: '#6366f1'},
+        'ceo': {icon: '👑', name: 'ГЕНЕРАЛЬНЫЙ ДИРЕКТОР', color: '#ec4899'}
+    };
+    
+    Object.keys(roles).forEach(roleKey => {
+        const role = roles[roleKey];
+        const opinion = data.analysis[roleKey];
+        
+        if (!opinion) return;
+        
+        const card = document.createElement('div');
+        card.style.cssText = `
+            background: #27272a;
+            border-left: 4px solid ${role.color};
+            border-radius: 8px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        `;
+        
+        card.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <span style="font-size: 20px;">${role.icon}</span>
+                <span style="font-weight: 700; font-size: 13px; color: ${role.color};">${role.name}</span>
+                <span style="margin-left: auto; font-size: 11px; color: #71717a;">▼</span>
+            </div>
+            <div class="role-opinion" style="font-size: 12px; color: #d4d4d8; line-height: 1.6; max-height: 70px; overflow: hidden;">
+                ${formatOpinion(opinion)}
+            </div>
+        `;
+        
+        // Раскрытие/закрытие
+        card.addEventListener('click', function() {
+            const opinionDiv = card.querySelector('.role-opinion');
+            if (opinionDiv.style.maxHeight === '70px' || !opinionDiv.style.maxHeight) {
+                opinionDiv.style.maxHeight = 'none';
+                opinionDiv.style.overflow = 'visible';
+                card.querySelector('span[style*="margin-left: auto"]').textContent = '▲';
+            } else {
+                opinionDiv.style.maxHeight = '70px';
+                opinionDiv.style.overflow = 'hidden';
+                card.querySelector('span[style*="margin-left: auto"]').textContent = '▼';
+            }
+        });
+        
+        // Hover эффект
+        card.addEventListener('mouseenter', function() {
+            card.style.background = '#3f3f46';
+        });
+        card.addEventListener('mouseleave', function() {
+            card.style.background = '#27272a';
+        });
+        
+        rolesContainer.appendChild(card);
+    });
+}
+
+function formatOpinion(text) {
+    if (!text) return 'Нет ответа';
+    
+    // Убираем ```json блоки
+    text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+    
+    // Пробуем распарсить JSON
+    try {
+        const json = JSON.parse(text);
+        
+        // Форматируем JSON в читаемый вид
+        let formatted = '';
+        
+        // Переводы вердиктов
+        const verdictTranslations = {
+            'SCALE': 'МАСШТАБИРОВАТЬ',
+            'OPTIMIZE': 'ОПТИМИЗИРОВАТЬ',
+            'HOLD': 'УДЕРЖАТЬ',
+            'TEST': 'ТЕСТИРОВАТЬ',
+            'STOP': 'ОСТАНОВИТЬ',
+            'OPTIMIZE & TEST': 'ОПТИМИЗИРОВАТЬ И ТЕСТИРОВАТЬ',
+            'OPTIMIZE & MODERATE SCALE': 'ОПТИМИЗИРОВАТЬ И УМЕРЕННО МАСШТАБИРОВАТЬ'
+        };
+        
+        if (json.verdict) {
+            const translatedVerdict = verdictTranslations[json.verdict] || json.verdict;
+            formatted += `<b>Вердикт:</b> ${translatedVerdict}<br>`;
+        }
+        if (json.score) formatted += `<b>Оценка:</b> ${json.score}/100<br>`;
+        if (json.scaling_multiplier) formatted += `<b>Множитель:</b> ${json.scaling_multiplier}<br>`;
+        if (json.confidence) formatted += `<b>Уверенность:</b> ${json.confidence}%<br>`;
+        if (json.recommendation) formatted += `<b>Рекомендация:</b> ${json.recommendation.substring(0, 150)}${json.recommendation.length > 150 ? '...' : ''}<br>`;
+        if (json.reasoning) formatted += `<br>${json.reasoning.substring(0, 200)}${json.reasoning.length > 200 ? '...' : ''}`;
+        
+        // Если есть key_arguments
+        if (json.key_arguments && Array.isArray(json.key_arguments)) {
+            formatted += '<br><b>Аргументы ЗА:</b><br>';
+            json.key_arguments.slice(0, 3).forEach(arg => {
+                const text = typeof arg === 'string' ? arg : (arg.point || arg.type || JSON.stringify(arg));
+                formatted += `• ${text.substring(0, 120)}${text.length > 120 ? '...' : ''}<br>`;
+            });
+        }
+        
+        // Если есть key_concerns
+        if (json.key_concerns && Array.isArray(json.key_concerns)) {
+            formatted += '<br><b>Риски:</b><br>';
+            json.key_concerns.slice(0, 3).forEach(concern => {
+                formatted += `• ${concern.substring(0, 120)}${concern.length > 120 ? '...' : ''}<br>`;
+            });
+        }
+        
+        // Если есть green_flags
+        if (json.green_flags && Array.isArray(json.green_flags)) {
+            formatted += '<br><b>Плюсы:</b><br>';
+            json.green_flags.slice(0, 3).forEach(flag => {
+                formatted += `• ${flag.substring(0, 120)}${flag.length > 120 ? '...' : ''}<br>`;
+            });
+        }
+        
+        // Если есть red_flags
+        if (json.red_flags && Array.isArray(json.red_flags)) {
+            formatted += '<br><b>Минусы:</b><br>';
+            json.red_flags.slice(0, 3).forEach(flag => {
+                formatted += `• ${flag.substring(0, 120)}${flag.length > 120 ? '...' : ''}<br>`;
+            });
+        }
+        
+        return formatted || text.substring(0, 400);
+        
+    } catch (e) {
+        // Если не JSON, просто обрезаем текст
+        return text.substring(0, 400) + (text.length > 400 ? '...' : '');
+    }
+}
+
+function showAICouncilError(error) {
+    document.getElementById('aiCouncilLoading').style.display = 'none';
+    document.getElementById('aiCouncilError').style.display = 'block';
+    document.getElementById('aiCouncilError').textContent = `Ошибка: ${error}`;
+}
+
+
+</script>
+</body>
+</html>

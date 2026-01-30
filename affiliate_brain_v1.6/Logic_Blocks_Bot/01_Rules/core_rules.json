@@ -1,0 +1,12 @@
+{
+  "killer_rules": {
+    "min_spend_multiplier": 2.0,
+    "zero_conversions": true,
+    "roi_threshold": -20
+  },
+  "scaler_rules": {
+    "min_roi": 30,
+    "min_conversions": 3,
+    "stable_days": 3
+  }
+}
